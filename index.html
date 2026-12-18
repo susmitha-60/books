@@ -1,0 +1,564 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BookBridge - Book Marketplace</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#f4f7f3;color:#263b32}
+header{background:#164c3b;color:white;padding:20px 5%;
+display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.logo{font-size:27px;font-weight:bold}
+nav a{color:white;text-decoration:none;margin:9px;cursor:pointer}
+nav a:hover{color:#f4c95d}
+.hero{background:linear-gradient(120deg,#dcefe2,#f9f3dc);
+text-align:center;padding:60px 15px}
+.hero h1{font-size:38px;color:#164c3b;margin-bottom:15px}
+.hero p{margin-bottom:20px}
+.search{padding:13px;width:60%;max-width:450px;border:1px solid #ccc;border-radius:8px}
+button{padding:11px 17px;background:#176047;color:white;
+border:0;border-radius:7px;cursor:pointer;margin:5px}
+button:hover{background:#0c3d2c}
+.section{padding:35px 6%}
+.section h2{color:#164c3b;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
+.card{background:white;border-radius:12px;padding:17px;
+box-shadow:0 3px 12px #00000012}
+.book-image{height:130px;background:#e4efe7;border-radius:9px;
+display:flex;align-items:center;justify-content:center;font-size:65px;margin-bottom:12px}
+.card h3{margin-bottom:8px;color:#164c3b}
+.card p{margin:7px 0;color:#62736a;font-size:13px}
+.price{font-size:20px;font-weight:bold;color:#176047}
+.tag{background:#e2f1e6;padding:5px;border-radius:5px;font-size:12px}
+form,.panel{max-width:550px;background:white;padding:22px;
+border-radius:12px;box-shadow:0 3px 12px #00000012}
+form input,form select,form textarea,.filter{
+width:100%;padding:12px;margin:8px 0 15px;
+border:1px solid #ccc;border-radius:6px}
+.hidden{display:none}
+footer{background:#164c3b;color:white;text-align:center;padding:25px;margin-top:35px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px}
+.stat{background:white;padding:20px;border-radius:10px;text-align:center}
+.stat h2{color:#176047}
+@media(max-width:650px){
+header{flex-direction:column;gap:15px}
+.hero h1{font-size:29px}
+.search{width:100%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">📚 BookBridge</div>
+<nav>
+<a onclick="show('home')">Home</a>
+<a onclick="show('buy')">Buy Books</a>
+<a onclick="show('sell')">Sell Books</a>
+<a onclick="show('exchange')">Exchange</a>
+<a onclick="show('donate')">Donate</a>
+<a onclick="show('profile')">Profile</a>
+</nav>
+</header>
+
+<!-- HOME -->
+<div id="home">
+<section class="hero">
+<h1>Welcome to BookBridge 📚</h1>
+<p>Buy, Sell, Exchange and Donate Books Easily!</p>
+<input class="search" id="search"
+placeholder="Search book, author, ID or subject..."
+oninput="searchBooks()">
+<button onclick="show('buy')">Explore Books</button>
+</section>
+
+<section class="section">
+<h2>Our Services</h2>
+<div class="grid">
+<div class="card"><h3>🛒 Buy Books</h3><p>Buy affordable books.</p><button onclick="show('buy')">Explore</button></div>
+<div class="card"><h3>💰 Sell Books</h3><p>Sell your old books.</p><button onclick="show('sell')">Sell Now</button></div>
+<div class="card"><h3>🔄 Exchange</h3><p>Exchange books with readers.</p><button onclick="show('exchange')">Exchange</button></div>
+<div class="card"><h3>🎁 Donate</h3><p>Donate books for free.</p><button onclick="show('donate')">Donate</button></div>
+</div>
+</section>
+
+<section class="section">
+<h2>Why Choose BookBridge?</h2>
+<div class="stats">
+<div class="stat"><h2>100+</h2><p>Books</p></div>
+<div class="stat"><h2>10+</h2><p>Subjects</p></div>
+<div class="stat"><h2>3</h2><p>Book Options</p></div>
+<div class="stat"><h2>24/7</h2><p>Explore Books</p></div>
+</div>
+</section>
+</div>
+
+<!-- BUY -->
+<section class="section hidden" id="buy">
+<h2>🛒 Available Books</h2>
+<input class="filter" id="buySearch" placeholder="Search books..." oninput="filterBooks()">
+<select class="filter" id="category" onchange="filterBooks()">
+<option value="All">All Subjects</option>
+<option>Programming</option>
+<option>Web Development</option>
+<option>Data Science</option>
+<option>Machine Learning</option>
+<option>Artificial Intelligence</option>
+<option>Statistics</option>
+<option>Mathematics</option>
+<option>Physics</option>
+<option>Chemistry</option>
+<option>Biology</option>
+<option>Technology</option>
+<option>Business</option>
+<option>Finance</option>
+<option>Management</option>
+<option>Marketing</option>
+<option>Fiction</option>
+<option>Fantasy</option>
+<option>History</option>
+<option>Geography</option>
+<option>Competitive Exams</option>
+<option>Education</option>
+<option>Self Help</option>
+<option>Psychology</option>
+<option>Productivity</option>
+<option>Database</option>
+<option>Networking</option>
+<option>Cybersecurity</option>
+<option>Cloud Computing</option>
+</select>
+<div class="grid" id="bookList"></div>
+</section>
+
+<!-- SELL -->
+<section class="section hidden" id="sell">
+<h2>💰 Sell Your Books</h2>
+<form id="bookForm">
+<label>Book Name</label><input id="bookName" required>
+<label>Author Name</label><input id="author" required>
+<label>ISBN Number</label><input id="isbn">
+<label>Category</label><input id="newCategory" required>
+<label>Book Cost ₹</label><input type="number" id="cost" min="0" required>
+<label>Condition</label>
+<select id="condition"><option>New</option><option>Like New</option><option>Good</option><option>Used</option></select>
+<label>Listing Type</label>
+<select id="type"><option>Sell</option><option>Exchange</option><option>Donate</option></select>
+<label>Location</label><input id="location" required>
+<label>Description</label><textarea id="description"></textarea>
+<button type="submit">Upload Book</button>
+</form>
+</section>
+
+<!-- EXCHANGE -->
+<section class="section hidden" id="exchange">
+<h2>🔄 Exchange Books</h2>
+<div class="grid" id="exchangeList"></div>
+</section>
+
+<!-- DONATE -->
+<section class="section hidden" id="donate">
+<h2>🎁 Donate Books</h2>
+<div class="grid" id="donateList"></div>
+</section>
+
+<!-- MY BOOKS -->
+<section class="section hidden" id="mybooks">
+<h2>📚 My Books</h2>
+<div class="grid" id="myBookList"></div>
+</section>
+
+<!-- WISHLIST -->
+<section class="section hidden" id="wishlist">
+<h2>❤️ My Wishlist</h2>
+<div class="grid" id="wishList"></div>
+</section>
+
+<!-- REQUESTS -->
+<section class="section hidden" id="requests">
+<h2>📩 My Requests</h2>
+<div id="requestList"></div>
+</section>
+
+<!-- NOTIFICATIONS -->
+<section class="section hidden" id="notifications">
+<h2>🔔 Notifications</h2>
+<div id="notificationList"></div>
+</section>
+
+<!-- PROFILE -->
+<section class="section hidden" id="profile">
+<h2>👤 My Profile</h2>
+<div class="panel">
+<input id="userName" placeholder="Your Name">
+<input id="userEmail" placeholder="Your Email">
+<input id="userCity" placeholder="Your City">
+<button onclick="saveProfile()">Save Profile</button>
+<p id="profileResult"></p>
+</div>
+</section>
+
+<!-- ISBN -->
+<section class="section hidden" id="scanner">
+<h2>📷 ISBN Scanner</h2>
+<div class="panel">
+<input id="scanISBN" placeholder="Enter ISBN">
+<button onclick="scanBook()">Search ISBN</button>
+<p id="scanResult"></p>
+</div>
+</section>
+
+<!-- AI -->
+<section class="section hidden" id="ai">
+<h2>🤖 Book Suggestions</h2>
+<div class="panel">
+<input id="interest" placeholder="Enter your favourite subject">
+<button onclick="suggestBooks()">Get Suggestions</button>
+<div id="suggestion"></div>
+</div>
+</section>
+
+<!-- NEARBY -->
+<section class="section hidden" id="nearby">
+<h2>📍 Nearby Books</h2>
+<div class="panel">
+<input id="nearLocation" placeholder="Enter your city">
+<button onclick="nearbyBooks()">Find Books</button>
+<div id="nearResults"></div>
+</div>
+</section>
+
+<!-- CHAT -->
+<section class="section hidden" id="chat">
+<h2>💬 Chat</h2>
+<div class="panel">
+<div id="messages"></div>
+<input id="message" placeholder="Type message">
+<button onclick="sendMessage()">Send</button>
+</div>
+</section>
+
+<!-- ADMIN -->
+<section class="section hidden" id="admin">
+<h2>⚙️ Admin Dashboard</h2>
+<div class="stats">
+<div class="stat"><h2 id="totalBooks">0</h2>Total Books</div>
+<div class="stat"><h2 id="totalRequests">0</h2>Requests</div>
+<div class="stat"><h2 id="totalWishes">0</h2>Wishlist</div>
+</div>
+<div id="adminBooks"></div>
+</section>
+
+<section class="section">
+<h2>My Account</h2>
+<div class="grid">
+<button onclick="show('mybooks')">📚 My Books</button>
+<button onclick="show('wishlist')">❤️ Wishlist</button>
+<button onclick="show('requests')">📩 My Requests</button>
+<button onclick="show('notifications')">🔔 Notifications</button>
+<button onclick="show('scanner')">📷 ISBN Scanner</button>
+<button onclick="show('ai')">🤖 AI Suggestions</button>
+<button onclick="show('nearby')">📍 Nearby Books</button>
+<button onclick="show('chat')">💬 Chat</button>
+<button onclick="show('admin')">⚙️ Admin Dashboard</button>
+</div>
+</section>
+
+<footer>
+<h3>📚 BookBridge</h3>
+<p>Read More. Spend Less. Share Knowledge.</p>
+<p>© 2026 BookBridge</p>
+</footer>
+
+<script>
+
+// 100 BOOKS DATA
+const data = [
+["Python Programming","Reema Thareja","Programming",450],
+["Java Complete Reference","Herbert Schildt","Programming",550],
+["C Programming","Dennis Ritchie","Programming",350],
+["C++ Programming","Bjarne Stroustrup","Programming",500],
+["JavaScript Good Parts","Douglas Crockford","Web Development",400],
+["HTML and CSS","Jon Duckett","Web Development",450],
+["Learning PHP","David Sklar","Web Development",380],
+["Flask Web Development","Miguel Grinberg","Web Development",500],
+["Clean Code","Robert Martin","Programming",650],
+["Pragmatic Programmer","Andrew Hunt","Programming",600],
+["Data Science from Scratch","Joel Grus","Data Science",550],
+["Python for Data Analysis","Wes McKinney","Data Science",600],
+["Hands On Machine Learning","Aurelien Geron","Machine Learning",750],
+["Introduction to Machine Learning","Ethem Alpaydin","Machine Learning",500],
+["Deep Learning","Ian Goodfellow","Machine Learning",850],
+["Artificial Intelligence","Stuart Russell","Artificial Intelligence",700],
+["Data Mining","Jiawei Han","Data Science",650],
+["Statistics for Data Science","James Miller","Statistics",450],
+["Practical Statistics","Peter Bruce","Statistics",500],
+["Big Data Analytics","Seema Acharya","Data Science",550],
+["Engineering Mathematics","B S Grewal","Mathematics",450],
+["Higher Engineering Mathematics","B V Ramana","Mathematics",500],
+["Discrete Mathematics","Kenneth Rosen","Mathematics",550],
+["Linear Algebra","Gilbert Strang","Mathematics",600],
+["Calculus","James Stewart","Mathematics",650],
+["Probability and Statistics","Miller Freund","Mathematics",450],
+["Differential Equations","Erwin Kreyszig","Mathematics",500],
+["Number Theory","David Burton","Mathematics",400],
+["Mathematical Methods","Mary Boas","Mathematics",550],
+["Trigonometry","I M Gelfand","Mathematics",300],
+["Concepts of Physics","H C Verma","Physics",500],
+["Fundamentals of Physics","Halliday Resnick","Physics",650],
+["Modern Physics","Arthur Beiser","Physics",550],
+["Chemistry","P Bahadur","Chemistry",450],
+["Organic Chemistry","Morrison Boyd","Chemistry",600],
+["Inorganic Chemistry","J D Lee","Chemistry",650],
+["Biology","Campbell","Biology",700],
+["Environmental Science","Erach Bharucha","Environment",350],
+["Computer Organization","Carl Hamacher","Technology",550],
+["Operating System Concepts","Silberschatz","Technology",650],
+["The Lean Startup","Eric Ries","Business",450],
+["Rich Dad Poor Dad","Robert Kiyosaki","Finance",350],
+["Think and Grow Rich","Napoleon Hill","Self Help",300],
+["Atomic Habits","James Clear","Self Help",450],
+["Psychology of Money","Morgan Housel","Finance",400],
+["Intelligent Investor","Benjamin Graham","Finance",600],
+["Business Analytics","James Evans","Business",550],
+["Principles of Management","Harold Koontz","Management",450],
+["Marketing Management","Philip Kotler","Marketing",650],
+["Start With Why","Simon Sinek","Business",400],
+["Harry Potter","J K Rowling","Fantasy",400],
+["The Alchemist","Paulo Coelho","Fiction",300],
+["Wings of Fire","A P J Abdul Kalam","Biography",350],
+["Fault in Our Stars","John Green","Fiction",300],
+["Great Gatsby","F Scott Fitzgerald","Fiction",350],
+["Pride and Prejudice","Jane Austen","Fiction",300],
+["To Kill a Mockingbird","Harper Lee","Fiction",400],
+["The Hobbit","J R R Tolkien","Fantasy",450],
+["The Book Thief","Markus Zusak","Fiction",400],
+["The Kite Runner","Khaled Hosseini","Fiction",350],
+["India After Gandhi","Ramachandra Guha","History",650],
+["Brief History of Time","Stephen Hawking","Science",450],
+["Discovery of India","Jawaharlal Nehru","History",500],
+["World History","Arjun Dev","History",450],
+["Indian Geography","Majid Husain","Geography",500],
+["Geography of India","D R Khullar","Geography",550],
+["Ancient India","R S Sharma","History",400],
+["Modern India","Bipan Chandra","History",450],
+["Indian Constitution","M Laxmikanth","History",600],
+["Struggle for Independence","Bipan Chandra","History",550],
+["Quantitative Aptitude","R S Aggarwal","Competitive Exams",450],
+["Verbal Reasoning","R S Aggarwal","Competitive Exams",400],
+["Objective General English","S P Bakshi","Competitive Exams",350],
+["Indian Polity","M Laxmikanth","Competitive Exams",650],
+["General Knowledge","Lucent","Competitive Exams",300],
+["Aptitude for Placements","Arun Sharma","Competitive Exams",400],
+["Logical Reasoning","M K Pandey","Competitive Exams",450],
+["English Grammar","Wren Martin","Education",400],
+["Objective Mathematics","R D Sharma","Education",550],
+["General Science","Lucent","Education",300],
+["Power of Positive Thinking","Norman Peale","Self Help",350],
+["How to Win Friends","Dale Carnegie","Self Help",400],
+["Ikigai","Hector Garcia","Self Help",350],
+["Deep Work","Cal Newport","Productivity",450],
+["7 Habits of Highly Effective People","Stephen Covey","Self Help",500],
+["Mindset","Carol Dweck","Psychology",400],
+["The Secret","Rhonda Byrne","Self Help",350],
+["Grit","Angela Duckworth","Psychology",450],
+["5 AM Club","Robin Sharma","Productivity",400],
+["Can't Hurt Me","David Goggins","Biography",450],
+["Database System Concepts","Silberschatz","Database",600],
+["Computer Networks","Andrew Tanenbaum","Networking",550],
+["Software Engineering","Ian Sommerville","Technology",650],
+["Digital Logic Design","Morris Mano","Technology",450],
+["Cyber Security","Nina Godbole","Cybersecurity",500],
+["Cloud Computing","Rajkumar Buyya","Cloud Computing",600],
+["Introduction to Algorithms","Thomas Cormen","Algorithms",750],
+["Data Structures Using C","Reema Thareja","Programming",500],
+["Computer Graphics","Donald Hearn","Technology",550],
+["Mobile App Development","Anubhav Pradhan","Technology",500]
+];
+
+const starterBooks = data.map((b,i)=>({
+id:"BK"+(1001+i),
+name:b[0],author:b[1],category:b[2],cost:b[3],
+isbn:"DEMO-"+(1001+i),
+type:i%10===0?"Donate":i%5===0?"Exchange":"Sell",
+condition:i%3===0?"New":i%3===1?"Good":"Like New",
+location:["Warangal","Hyderabad","Karimnagar","Hanamkonda"][i%4],
+description:"BookBridge "+b[2]+" collection"
+}));
+
+let saved=JSON.parse(localStorage.getItem("books"))||[];
+let books=[...starterBooks.filter(s=>!saved.some(x=>x.id===s.id)),...saved];
+let wishes=JSON.parse(localStorage.getItem("wishes"))||[];
+let requests=JSON.parse(localStorage.getItem("requests"))||[];
+let notifications=JSON.parse(localStorage.getItem("notifications"))||[];
+
+function save(){
+localStorage.setItem("books",JSON.stringify(books));
+localStorage.setItem("wishes",JSON.stringify(wishes));
+localStorage.setItem("requests",JSON.stringify(requests));
+localStorage.setItem("notifications",JSON.stringify(notifications));
+}
+
+function show(id){
+document.querySelectorAll("body > div[id],body > section[id]")
+.forEach(x=>x.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+if(id==="buy")displayBooks();
+if(id==="exchange")displayType("Exchange","exchangeList");
+if(id==="donate")displayType("Donate","donateList");
+if(id==="mybooks")displayMyBooks();
+if(id==="wishlist")displayWishlist();
+if(id==="requests")displayRequests();
+if(id==="notifications")displayNotifications();
+if(id==="admin")displayAdmin();
+}
+
+function card(b){
+return `<div class="card">
+<div class="book-image">📖</div>
+<span class="tag">${b.type}</span>
+<h3>${b.name}</h3>
+<p>Book ID: ${b.id}</p>
+<p>Author: ${b.author}</p>
+<p>Category: ${b.category||"General"}</p>
+<p>ISBN: ${b.isbn}</p>
+<p>Condition: ${b.condition}</p>
+<p>Location: ${b.location}</p>
+<p class="price">₹${b.cost}</p>
+<button onclick="requestBook('${b.id}')">Request</button>
+<button onclick="addWish('${b.id}')">❤️</button>
+</div>`;
+}
+
+function displayBooks(list=books){
+document.getElementById("bookList").innerHTML=
+list.map(card).join("")||"No books found.";
+}
+
+function filterBooks(){
+let q=document.getElementById("buySearch").value.toLowerCase();
+let c=document.getElementById("category").value;
+displayBooks(books.filter(b=>
+(b.name+" "+b.author+" "+b.id+" "+b.category).toLowerCase().includes(q)&&
+(c==="All"||b.category===c)));
+}
+
+function displayType(type,id){
+document.getElementById(id).innerHTML=
+books.filter(b=>b.type===type).map(card).join("")||"No books available.";
+}
+
+function searchBooks(){
+let q=document.getElementById("search").value.toLowerCase();
+show("buy");
+document.getElementById("buySearch").value=q;
+filterBooks();
+}
+
+document.getElementById("bookForm").addEventListener("submit",function(e){
+e.preventDefault();
+let b={
+id:"BK"+Date.now(),
+name:bookName.value,author:author.value,isbn:isbn.value,
+category:newCategory.value,cost:Number(cost.value),
+condition:condition.value,type:type.value,
+location:location.value,description:description.value
+};
+books.push(b);
+notifications.push("Book uploaded: "+b.name);
+save();
+alert("Book uploaded! ID: "+b.id);
+this.reset();
+show("mybooks");
+});
+
+function requestBook(id){
+let b=books.find(x=>x.id===id);
+requests.push(b.name+" - "+b.id+" - "+b.type);
+notifications.push("Request created for "+b.name);
+save();
+alert("Request submitted!");
+}
+
+function addWish(id){
+if(!wishes.includes(id)){
+wishes.push(id);save();alert("Added to Wishlist!");
+}else alert("Already in Wishlist!");
+}
+
+function displayWishlist(){
+document.getElementById("wishList").innerHTML=
+books.filter(b=>wishes.includes(b.id)).map(card).join("")||"Wishlist empty.";
+}
+
+function displayMyBooks(){
+document.getElementById("myBookList").innerHTML=books.map(card).join("");
+}
+
+function displayRequests(){
+document.getElementById("requestList").innerHTML=
+requests.map(x=>`<div class="panel">${x}</div>`).join("")||"No requests.";
+}
+
+function displayNotifications(){
+document.getElementById("notificationList").innerHTML=
+notifications.map(x=>`<div class="panel">🔔 ${x}</div>`).join("")||"No notifications.";
+}
+
+function saveProfile(){
+localStorage.setItem("profile",JSON.stringify({
+name:userName.value,email:userEmail.value,city:userCity.value
+}));
+profileResult.innerText="Profile saved successfully!";
+}
+
+function scanBook(){
+let b=books.find(x=>x.isbn===scanISBN.value);
+scanResult.innerText=b?b.name+" - "+b.author:"Book not found.";
+}
+
+function suggestBooks(){
+let q=interest.value.toLowerCase();
+let result=books.filter(b=>(b.name+" "+b.category).toLowerCase().includes(q));
+suggestion.innerHTML=result.map(card).join("")||"No matching books.";
+}
+
+function nearbyBooks(){
+let q=nearLocation.value.toLowerCase();
+nearResults.innerHTML=books.filter(b=>b.location.toLowerCase().includes(q))
+.map(card).join("")||"No nearby books found.";
+}
+
+function sendMessage(){
+if(message.value.trim()){
+let p=document.createElement("p");
+p.textContent="You: "+message.value;
+messages.appendChild(p);
+message.value="";
+}
+}
+
+function displayAdmin(){
+totalBooks.innerText=books.length;
+totalRequests.innerText=requests.length;
+totalWishes.innerText=wishes.length;
+adminBooks.innerHTML=books.map(b=>
+`<div class="panel">${b.id} - ${b.name}
+<button onclick="deleteBook('${b.id}')">Delete</button></div>`).join("");
+}
+
+function deleteBook(id){
+books=books.filter(b=>b.id!==id);
+wishes=wishes.filter(x=>x!==id);
+save();displayAdmin();
+}
+
+displayBooks();
+
+</script>
+</body>
+</html>
